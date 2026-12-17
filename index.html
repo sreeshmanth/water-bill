@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water bill calculator</title>
+<meta name="claude:search" content="A water bill calculator for tenants who each have their own water meter. Type each tenant's old and new meter readings and the price per unit to get the amount due, then save the bill, copy it or send it on WhatsApp. Blue water-themed page with meter-style reading windows and a month-by-month history of saved bills. Also called a sub-meter billing tool or rental utility calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Roboto+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0c1b2a;--mute:#4b5f72;--sea:#0b63aa;--onsea:#fff;--card:#fff;--field:#fff;--fink:#0c1b2a;--line:#c9d8e6;--soft:#e6f2fc;--red:#c62828;--btn:#0b63aa;--btnink:#fff;--shadow:rgb(0 30 70/.28)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#061827;--ink:#e6f0f8;--mute:#9fb5c9;--sea:#0a3a63;--onsea:#eef6fc;--card:#0f2740;--field:#0f2740;--fink:#eef6fc;--line:#2a4a69;--soft:#0a1e33;--red:#ff7a6e;--btn:#4aa3ee;--btnink:#03121f;--shadow:rgb(0 0 0/.4)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#061827;--ink:#e6f0f8;--mute:#9fb5c9;--sea:#0a3a63;--onsea:#eef6fc;--card:#0f2740;--field:#0f2740;--fink:#eef6fc;--line:#2a4a69;--soft:#0a1e33;--red:#ff7a6e;--btn:#4aa3ee;--btnink:#03121f;--shadow:rgb(0 0 0/.4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.sea{background:var(--sea);color:var(--onsea)}
+header.sea{padding-bottom:12px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top svg{width:56px;height:56px;flex:none}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;margin:0;font-weight:800;flex:1}
+.lede{margin:12px 0 0;font-size:18px;max-width:62ch}
+.lede b{white-space:nowrap}
+.set{display:flex;flex-wrap:wrap;gap:14px 22px;margin-top:22px}
+.set label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.pf{display:flex;align-items:center;background:var(--field);color:var(--fink);border-radius:12px;padding-left:14px;width:190px}
+.pf span{font-weight:800;font-size:20px}
+.set input{font:700 20px/1 Manrope,sans-serif;height:54px;border:0;border-radius:12px;padding:0 14px;background:var(--field);color:var(--fink);width:190px}
+.pf input{width:100%;padding-left:6px}
+main.sea{padding-top:16px;padding-bottom:0}
+#empty{margin:0 0 16px;font-size:18px;max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;align-items:start}
+.card{background:var(--card);color:var(--ink);border-radius:20px;padding:20px;display:grid;gap:14px;box-shadow:0 12px 30px var(--shadow)}
+.ch{display:flex;align-items:center;gap:10px}
+.ch h3,.card.add h3{margin:0;font-size:24px;line-height:1.15;flex:1;overflow-wrap:anywhere}
+.last{margin:-8px 0 0;color:var(--mute);font-size:15px}
+.rd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.rd label,.edit label,.add label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.rd input{font:500 24px/1 "Roboto Mono",ui-monospace,Consolas,monospace;height:60px;width:100%;border-radius:10px;border:4px solid #8b9aa8;background:#0e1c29;color:#fff;padding:0 10px;letter-spacing:.05em;font-variant-numeric:tabular-nums}
+.rd input::placeholder{color:#7e8f9f}
+.rd .new{border-color:#3d8fd6}
+.res{background:var(--soft);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
+.math{font-size:16px;color:var(--mute);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.amt{font-size:42px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.units{font-weight:600}
+.units:empty{display:none}
+.warn{margin:0;color:var(--red);font-weight:700}
+.warn:empty{display:none}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.acts>*{flex:1 1 auto}
+.acts .save{flex-basis:100%}
+button,.btn{font:700 17px/1.1 Manrope,sans-serif;min-height:48px;padding:0 18px;border-radius:12px;border:0;cursor:pointer;background:var(--btn);color:var(--btnink);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.sm{min-height:44px;padding:0 14px;font-size:16px}
+.danger{background:var(--red);color:#fff}
+button:disabled,.btn.off{opacity:.4;cursor:not-allowed;pointer-events:none}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.done{margin:0;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.edit{display:grid;gap:12px;border-top:2px solid var(--line);padding-top:14px}
+.edit input,.add input{font:600 18px/1 Manrope,sans-serif;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--fink);padding:0 14px;width:100%}
+.sure{margin:0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:600}
+.card.add{background:transparent;color:var(--onsea);box-shadow:inset 0 0 0 2px rgb(255 255 255/.55)}
+.card.add form{display:grid;gap:14px}
+.card.add p{margin:-6px 0 0;font-size:15px}
+.card.add button{background:#fff;color:#0b4f8a}
+.wave{display:block;width:100%;height:56px;margin-top:clamp(28px,4vw,48px)}
+.wave path{fill:var(--bg)}
+.hh{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:8px}
+h2{font-size:clamp(28px,4vw,38px);line-height:1.05;margin:0}
+.hh label{display:flex;gap:10px;align-items:center;font-weight:600}
+select{font:600 17px/1 Manrope,sans-serif;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--fink);padding:0 12px;max-width:100%}
+.mh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;margin:28px 0 6px;border-bottom:3px solid var(--sea);padding-bottom:6px}
+.mh h3{margin:0;font-size:22px}
+.mh p{margin:0;font-weight:600;color:var(--mute)}
+.mh p b{color:var(--ink);font-size:20px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.am{font-weight:800}
+td.x{text-align:right;white-space:nowrap}
+td.x button{margin-left:6px}
+.none{font-size:18px;color:var(--mute);max-width:60ch}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}
+footer p{margin:0;max-width:70ch}
+footer .err{color:var(--red);font-weight:700}
+footer label{display:flex;align-items:center;gap:10px;font-weight:600}
+footer input{font:700 18px/1 Manrope,sans-serif;height:48px;width:72px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--fink);text-align:center}
+[hidden]{display:none!important}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}td.x button{margin:6px 8px 0 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band sea">
+  <div class="wrap">
+    <div class="top">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" fill="#d4ad5a"/><circle cx="32" cy="32" r="30" fill="none" stroke="#a9802f" stroke-width="3"/>
+        <circle cx="32" cy="32" r="24" fill="#fff"/>
+        <rect x="14" y="20" width="36" height="11" rx="2" fill="#0e1c29"/>
+        <path d="M18 23v5M24 23v5M30 23v5M36 23v5" stroke="#fff" stroke-width="2"/><path d="M42 23v5" stroke="#e53935" stroke-width="2"/>
+        <path d="M32 36c-3 4-5 6.5-5 9a5 5 0 0 0 10 0c0-2.5-2-5-5-9z" fill="#2f8be0"/>
+      </svg>
+      <h1>Water bill</h1>
+      <claude-share></claude-share>
+    </div>
+    <p class="lede">Type this month's meter reading for each tenant. The bill is <b>(new reading − old reading)</b> × <b>price per unit</b>.</p>
+    <div class="set">
+      <label for="price">Price per unit
+        <span class="pf"><span class="cs">₹</span><input id="price" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></span>
+      </label>
+      <label for="rdate">Date of reading
+        <input id="rdate" type="date">
+      </label>
+    </div>
+  </div>
+</header>
+
+<main class="band sea">
+  <div class="wrap">
+    <p id="empty" hidden>No tenants yet. Add each tenant with today's meter reading. When you save a bill, the new reading becomes next month's old reading by itself.</p>
+    <div class="cards" id="cards">
+      <article class="card add" id="addcard">
+        <h3>Add a tenant</h3>
+        <form id="addf" autocomplete="off">
+          <label for="an">Tenant name or room
+            <input id="an" type="text" placeholder="For example, First floor" maxlength="60">
+          </label>
+          <label for="ar">Meter reading now (optional)
+            <input id="ar" type="text" inputmode="decimal" placeholder="0">
+          </label>
+          <button type="submit" id="addb">Add tenant</button>
+        </form>
+      </article>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 56" preserveAspectRatio="none" aria-hidden="true"><path d="M0 28C180 56 360 56 540 32S900 0 1080 18s300 30 360 22V56H0Z"/></svg>
+</main>
+
+<section class="band" id="history">
+  <div class="wrap">
+    <div class="hh">
+      <h2>Saved bills</h2>
+      <label for="hf">Show <select id="hf"><option value="">All tenants</option></select></label>
+    </div>
+    <div id="hist"></div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p id="stat">Connecting to your saved data…</p>
+    <label for="cur">Money sign <input id="cur" type="text" maxlength="4" value="₹"></label>
+  </div>
+</footer>
+
+<template id="tpl">
+  <article class="card">
+    <div class="ch"><h3 class="nm"></h3><button type="button" class="ghost sm" data-a="edit">Edit</button></div>
+    <p class="last"></p>
+    <div class="rd">
+      <label>Old reading<input class="old" type="text" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+      <label>New reading<input class="new" type="text" inputmode="decimal" autocomplete="off" placeholder="Type here"></label>
+    </div>
+    <div class="res" aria-live="polite">
+      <div class="math"></div>
+      <div class="amt"></div>
+      <div class="units"></div>
+    </div>
+    <p class="warn"></p>
+    <div class="acts">
+      <button type="button" class="save" data-a="save">Save bill</button>
+      <button type="button" class="ghost" data-a="copy">Copy bill</button>
+      <a class="btn ghost wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+    </div>
+    <p class="done" hidden><span></span><button type="button" class="ghost sm" data-a="undo">Undo</button></p>
+    <div class="edit" hidden>
+      <label>Tenant name<input class="ename" type="text" maxlength="60" autocomplete="off"></label>
+      <div class="acts"><button type="button" data-a="rename">Save name</button><button type="button" class="ghost" data-a="close">Close</button></div>
+      <div class="acts"><button type="button" class="ghost" data-a="remove">Remove tenant</button></div>
+      <p class="sure" hidden>Remove this tenant? Their saved bills stay in the list below. <button type="button" class="danger sm" data-a="yes">Yes, remove</button><button type="button" class="ghost sm" data-a="no">No</button></p>
+    </div>
+  </article>
+</template>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const LOCAL='waterbill-local-v1',CACHE='waterbill-cache-v1';
+const blank=()=>({settings:{},tenants:{},bills:{}});
+let data=blank(),mode='wait',db=null,ready=false,priceDirty=false,msg='',msgT=0,askDel='';
+let drafts={};const saved={},els=new Map();
+
+const num=s=>{if(s===null||s===undefined)return NaN;const t=String(s).trim().replace(/,/g,'');return t===''?NaN:Number(t)};
+const r2=x=>Math.round(x*100)/100;
+const fmt=x=>Number.isFinite(x)?x.toLocaleString(undefined,{maximumFractionDigits:2}):'–';
+const cur=()=>{const c=data.settings.main?.cur;return typeof c==='string'?c:'₹'};
+const money=(x,c=cur())=>c+fmt(x);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pdate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fdate=s=>{const d=pdate(s);return d?d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):''};
+const fmonth=s=>{const d=pdate(s);return d?d.toLocaleDateString(undefined,{month:'long',year:'numeric'}):'No date'};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const readLS=k=>{try{const j=JSON.parse(localStorage.getItem(k));return j&&typeof j==='object'?{...blank(),...j}:null}catch{return null}};
+const writeLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const list=()=>Object.values(data.tenants).sort((a,b)=>(a.order||0)-(b.order||0));
+const say=(m)=>{msg=m;clearTimeout(msgT);msgT=setTimeout(()=>{msg='';renderStatus()},10000);renderStatus()};
+
+/* saving: shared database when signed in, this browser otherwise */
+async function put(col,id,obj){
+  data[col]={...data[col],[id]:obj};
+  if(mode==='local')writeLS(LOCAL,data);
+  render();
+  if(mode==='db'){try{await db.doc(col+'/'+id).set(obj)}catch(e){say('Could not save: '+(e?.message||e)+'. You may only have permission to view this page.')}}
+}
+async function del(col,id){
+  const m={...data[col]};delete m[id];data[col]=m;
+  if(mode==='local')writeLS(LOCAL,data);
+  render();
+  if(mode==='db'){try{await db.doc(col+'/'+id).delete()}catch(e){say('Could not delete: '+(e?.message||e))}}
+}
+
+/* the bill for one tenant */
+function calc(t){
+  const d=drafts[t.id]||{};
+  const o=num(d.old??t.last),n=num(d.new),p=num($('price').value);
+  let w='';
+  if(!Number.isFinite(o))w=Number.isFinite(n)?'Type the old reading too.':'';
+  else if(Number.isFinite(n)&&n<o)w='The new reading is lower than the old reading. Please check both numbers.';
+  else if(Number.isFinite(n)&&!(p>0))w='Type the price per unit at the top of the page.';
+  if(Number.isNaN(num(d.old??t.last))&&String(d.old??t.last??'').trim()!=='')w='The old reading should be a number.';
+  if(Number.isNaN(n)&&String(d.new??'').trim()!=='')w='The new reading should be a number.';
+  const u=Number.isFinite(o)&&Number.isFinite(n)?r2(n-o):NaN;
+  const ok=!w&&u>=0&&p>0;
+  return {o,n,p,u,amt:ok?r2(u*p):NaN,ok,w};
+}
+const billOf=(t,c)=>({name:t.name,date:$('rdate').value||today(),old:c.o,new:c.n,units:c.u,price:c.p,amount:c.amt,cur:cur()});
+const txt=b=>{const m=x=>(b.cur??'')+fmt(x);return [`Water bill – ${b.name}`,`Date of reading: ${fdate(b.date)}`,`New reading: ${fmt(b.new)}`,`Old reading: ${fmt(b.old)}`,`Units used: ${fmt(b.units)}`,`Price per unit: ${m(b.price)}`,`Amount to pay: ${m(b.amount)}`].join('\n')};
+
+function make(id){
+  const el=$('tpl').content.firstElementChild.cloneNode(true);
+  el.dataset.id=id;
+  el.querySelector('.old').id='old-'+id;
+  el.querySelector('.new').id='new-'+id;
+  el.querySelector('.ename').id='name-'+id;
+  return el;
+}
+function fill(el,t){
+  const d=drafts[t.id]||{};
+  el.querySelector('.nm').textContent=t.name||'Tenant';
+  el.querySelector('.last').textContent=t.lastDate?'Last bill: '+fdate(t.lastDate):Number.isFinite(num(t.last))?'Starting reading saved':'No reading saved yet';
+  const oi=el.querySelector('.old'),ni=el.querySelector('.new');
+  if(document.activeElement!==oi)oi.value=d.old??(t.last??'');
+  if(document.activeElement!==ni)ni.value=d.new??'';
+  show(el,t);
+}
+function show(el,t){
+  const c=calc(t);
+  el.querySelector('.math').textContent=Number.isFinite(c.o)&&Number.isFinite(c.n)
+    ?`(${fmt(c.n)} − ${fmt(c.o)}) × ${c.p>0?money(c.p):'price'}`
+    :'Type the new reading to see the bill';
+  el.querySelector('.amt').textContent=c.ok?money(c.amt):money(0);
+  el.querySelector('.amt').style.opacity=c.ok?1:.35;
+  el.querySelector('.units').textContent=Number.isFinite(c.u)&&c.u>=0?`${fmt(c.u)} units used`:'';
+  el.querySelector('.warn').textContent=c.w;
+  el.querySelector('[data-a=save]').disabled=!c.ok||!ready;
+  el.querySelector('[data-a=copy]').disabled=!c.ok;
+  const wa=el.querySelector('.wa');
+  if(c.ok){wa.href='https://wa.me/?text='+encodeURIComponent(txt(billOf(t,c)));wa.classList.remove('off');wa.removeAttribute('aria-disabled')}
+  else{wa.removeAttribute('href');wa.classList.add('off');wa.setAttribute('aria-disabled','true')}
+  const dn=el.querySelector('.done'),sb=saved[t.id]&&data.bills[saved[t.id]];
+  dn.hidden=!sb;
+  if(sb)dn.querySelector('span').textContent=`Saved ✓ ${money(sb.amount,sb.cur??'')} for ${fmt(sb.units)} units`;
+}
+
+function renderCards(){
+  const box=$('cards'),ts=list(),ids=new Set(ts.map(t=>t.id));
+  for(const [id,el] of els)if(!ids.has(id)){el.remove();els.delete(id)}
+  let prev=null;
+  for(const t of ts){
+    let el=els.get(t.id);
+    if(!el){el=make(t.id);els.set(t.id,el)}
+    const want=prev?prev.nextElementSibling:box.firstElementChild;
+    if(el!==want)box.insertBefore(el,want);
+    fill(el,t);prev=el;
+  }
+  $('empty').hidden=ts.length>0||mode==='wait';
+  $('addb').disabled=!ready;
+}
+
+let optKey='';
+function renderHist(){
+  const sel=$('hf'),ts=list();
+  const opts=[['','All tenants'],...ts.map(t=>[t.id,t.name||'Tenant'])];
+  const key=JSON.stringify(opts);
+  if(key!==optKey&&document.activeElement!==sel){
+    const v=sel.value;optKey=key;
+    sel.innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
+    sel.value=opts.some(o=>o[0]===v)?v:'';
+  }
+  const f=sel.value;
+  const bs=Object.values(data.bills).filter(b=>!f||b.tid===f)
+    .sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b.savedAt||0)-(a.savedAt||0));
+  if(!bs.length){$('hist').innerHTML=`<p class="none">${mode==='wait'?'Loading…':'No bills saved yet. Press <b>Save bill</b> on a tenant and it will be listed here, month by month.'}</p>`;return}
+  const groups=new Map();
+  for(const b of bs){const k=String(b.date||'').slice(0,7);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(b)}
+  let h='';
+  for(const arr of groups.values()){
+    const tot=r2(arr.reduce((s,b)=>s+(Number(b.amount)||0),0));
+    h+=`<div class="mh"><h3>${esc(fmonth(arr[0].date))}</h3><p><b>${esc((arr[0].cur??'')+fmt(tot))}</b> from ${arr.length} ${arr.length===1?'bill':'bills'}</p></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Tenant</th><th>Old → new</th><th>Units</th><th>Amount</th><th></th></tr></thead><tbody>`+
+    arr.map(b=>`<tr><td>${esc(fdate(b.date))}</td><td>${esc(b.name)}</td><td>${esc(fmt(b.old))} → ${esc(fmt(b.new))}</td><td>${esc(fmt(b.units))}</td><td class="am">${esc((b.cur??'')+fmt(b.amount))}</td><td class="x">${askDel===b.id
+      ?`Delete this bill? <button type="button" class="danger sm" data-h="yes" data-b="${esc(b.id)}">Yes</button><button type="button" class="ghost sm" data-h="no">No</button>`
+      :`<button type="button" class="ghost sm" data-h="copy" data-b="${esc(b.id)}">Copy</button><button type="button" class="ghost sm" data-h="del" data-b="${esc(b.id)}">Delete</button>`}</td></tr>`).join('')+
+    `</tbody></table></div>`;
+  }
+  $('hist').innerHTML=h;
+}
+
+function renderSet(){
+  const p=$('price'),c=$('cur');
+  if(!priceDirty&&document.activeElement!==p){const v=data.settings.main?.price;p.value=v??''}
+  if(document.activeElement!==c)c.value=cur();
+  for(const e of document.querySelectorAll('.cs'))e.textContent=cur();
+}
+function renderStatus(){
+  const s=$('stat');
+  s.className=msg?'err':'';
+  s.textContent=msg||(mode==='wait'?'Connecting to your saved data…'
+    :mode==='db'?(ready?'Saved to your Claude account. Everyone you share this page with sees the same tenants and bills.':'Loading saved data…')
+    :typeof window.claude?.use!=='function'?'Bills are saved in this browser on this phone or computer. Use the same phone and browser every month.'
+    :'Saved in this browser only. Open this page while signed in to Claude to see the same bills on every phone.');
+}
+function render(){renderSet();renderCards();renderHist();renderStatus()}
+
+async function deleteBill(b){
+  const t=data.tenants[b.tid];
+  const mine=Object.values(data.bills).filter(x=>x.tid===b.tid).sort((a,c)=>(a.savedAt||0)-(c.savedAt||0));
+  const latest=mine.length&&mine[mine.length-1].id===b.id;
+  await del('bills',b.id);
+  if(t&&latest&&num(t.last)===b.new)await put('tenants',t.id,{...t,last:b.old,lastDate:b.prevDate??null});
+}
+function savePrice(){
+  if(!ready)return;
+  const p=num($('price').value),m=data.settings.main||{};
+  if(!Number.isFinite(p)||p<0)return;
+  priceDirty=false;
+  if(num(m.price)!==p)put('settings','main',{...m,id:'main',price:p});
+}
+async function saveBill(t){
+  const c=calc(t);if(!c.ok||!ready)return;
+  if(priceDirty)savePrice();
+  const id=uid('b'),b=billOf(t,c);
+  const bill={id,tid:t.id,...b,prevDate:t.lastDate??null,savedAt:Date.now()};
+  delete drafts[t.id];saved[t.id]=id;
+  await put('bills',id,bill);
+  await put('tenants',t.id,{...t,last:c.n,lastDate:b.date});
+}
+async function copy(text,btn){
+  const old=btn.textContent;
+  try{await navigator.clipboard.writeText(text);btn.textContent='Copied ✓'}
+  catch{
+    try{const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();btn.textContent=ok?'Copied ✓':'Could not copy'}
+    catch{btn.textContent='Could not copy'}
+  }
+  setTimeout(()=>{btn.textContent=old},1800);
+}
+
+/* events */
+$('cards').addEventListener('input',e=>{
+  const el=e.target.closest('.card[data-id]');if(!el)return;
+  const t=data.tenants[el.dataset.id];if(!t)return;
+  const k=e.target.classList.contains('old')?'old':e.target.classList.contains('new')?'new':'';
+  if(!k)return;
+  drafts[t.id]={...drafts[t.id],[k]:e.target.value};
+  delete saved[t.id];
+  show(el,t);
+});
+$('cards').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const el=b.closest('.card[data-id]');if(!el)return;
+  const t=data.tenants[el.dataset.id];if(!t)return;
+  const ed=el.querySelector('.edit'),a=b.dataset.a;
+  if(a==='save')saveBill(t);
+  else if(a==='copy'){const c=calc(t);if(c.ok)copy(txt(billOf(t,c)),b)}
+  else if(a==='edit'){ed.hidden=!ed.hidden;el.querySelector('.ename').value=t.name||'';el.querySelector('.sure').hidden=true}
+  else if(a==='close')ed.hidden=true;
+  else if(a==='rename'){const n=el.querySelector('.ename').value.trim();if(n&&ready){ed.hidden=true;put('tenants',t.id,{...t,name:n})}}
+  else if(a==='remove')el.querySelector('.sure').hidden=false;
+  else if(a==='no')el.querySelector('.sure').hidden=true;
+  else if(a==='yes'&&ready){delete drafts[t.id];del('tenants',t.id)}
+  else if(a==='undo'){const bill=data.bills[saved[t.id]];delete saved[t.id];if(bill)await deleteBill(bill);render()}
+});
+$('hist').addEventListener('click',e=>{
+  const b=e.target.closest('[data-h]');if(!b)return;
+  const bill=data.bills[b.dataset.b],h=b.dataset.h;
+  if(h==='copy'&&bill)copy(txt(bill),b);
+  else if(h==='del'&&bill){askDel=bill.id;renderHist()}
+  else if(h==='no'){askDel='';renderHist()}
+  else if(h==='yes'&&bill&&ready){askDel='';for(const k in saved)if(saved[k]===bill.id)delete saved[k];deleteBill(bill)}
+});
+$('hf').addEventListener('change',renderHist);
+$('price').addEventListener('input',()=>{priceDirty=true;for(const [id,el] of els){const t=data.tenants[id];if(t)show(el,t)}});
+$('price').addEventListener('change',savePrice);
+$('rdate').addEventListener('change',()=>{if(!$('rdate').value)$('rdate').value=today();renderCards()});
+$('cur').addEventListener('change',()=>{if(!ready)return;const m=data.settings.main||{};put('settings','main',{...m,id:'main',cur:$('cur').value.trim()})});
+$('addf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('an').value.trim();if(!name){$('an').focus();return}
+  if(!ready)return;
+  const r=num($('ar').value),id=uid('t');
+  put('tenants',id,{id,name,last:Number.isFinite(r)?r:null,lastDate:null,order:Date.now()});
+  $('an').value='';$('ar').value='';
+});
+
+/* connect */
+function useLocal(){mode='local';data=readLS(LOCAL)||blank();ready=true;render()}
+function subscribe(){
+  const seen=new Set();
+  const slow=setTimeout(()=>{if(!ready)say('Still loading your saved bills… check the internet connection.')},10000);
+  for(const c of ['settings','tenants','bills']){
+    db.collection(c).onSnapshot(s=>{
+      clearTimeout(slow);
+      const m={};
+      for(const d of s.docs){const v=d.data()||{},id=v.id??d.id;if(id)m[id]={...v,id}}
+      data={...data,[c]:m};seen.add(c);
+      if(!ready&&seen.size===3){ready=true;if(priceDirty)savePrice()}
+      writeLS(CACHE,data);render();
+    },e=>{clearTimeout(slow);say('Could not load saved bills: '+(e?.message||e))});
+  }
+}
+async function connect(){
+  const to=setTimeout(()=>{if(mode==='wait')useLocal()},12000);
+  if(typeof window.claude?.use!=='function'){clearTimeout(to);useLocal();return}
+  let d=null;
+  try{d=await window.claude.use('db')}catch{}
+  if(mode!=='wait')return;
+  clearTimeout(to);
+  if(!d){useLocal();return}
+  db=d;mode='db';render();subscribe();
+}
+
+function start(h){
+  h=h||{};
+  if(h.drafts&&typeof h.drafts==='object')drafts=h.drafts;
+  $('rdate').value=h.rdate||today();
+  if(h.pd){$('price').value=h.price??'';priceDirty=true}
+  $('an').value=h.an||'';$('ar').value=h.ar||'';
+  data=readLS(CACHE)||readLS(LOCAL)||blank();
+  render();
+  connect();
+}
+const snap=()=>({drafts,rdate:$('rdate').value,price:$('price').value,pd:priceDirty,an:$('an').value,ar:$('ar').value});
+window.claude?.hot?.snapshot?.(snap);
+addEventListener('input',()=>window.claude?.hot?.snapshot?.(snap),true);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
